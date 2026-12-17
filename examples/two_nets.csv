@@ -1,0 +1,5 @@
+id,smiles_a,smiles_b,linkage,d_A,hkl
+trial-A,O=Cc1ccc(C=O)cc1,Nc1ccc(-c2cc(-c3ccc(N)cc3)c(-c3ccc(N)cc3)cc2-c2ccc(N)cc2)cc1,imine,20.0,(100)
+trial-B,O=Cc1ccc(C=O)cc1,Nc1ccc(-c2cc(-c3ccc(N)cc3)c(-c3ccc(N)cc3)cc2-c2ccc(N)cc2)cc1,imine,35.0,(100)
+trial-C,O=Cc1ccc(C=O)cc1,Nc1ccc(-c2cc(-c3ccc(N)cc3)c(-c3ccc(N)cc3)cc2-c2ccc(N)cc2)cc1,imine,27.0,(100)
+trial-D,O=Cc1ccc(C=O)cc1,Nc1ccc(-c2cc(-c3ccc(N)cc3)c(-c3ccc(N)cc3)cc2-c2ccc(N)cc2)cc1,imine,,

@@ -1,0 +1,10 @@
+id,smiles_a,smiles_b,linkage,topology
+demo-61,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1F,O=Cc1ccc(C=O)cc1,imine,hcb
+demo-62,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1F,O=Cc1cc(F)c(C=O)cc1,imine,hcb
+demo-63,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1F,O=Cc1cc(Cl)c(C=O)cc1,imine,hcb
+demo-64,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1F,O=Cc1cc(OC)c(C=O)cc1,imine,hcb
+demo-65,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1F,O=Cc1ccc(-c2ccc(C=O)cc2)cc1,imine,hcb
+demo-66,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1F,O=Cc1ccc(C#Cc2ccc(C=O)cc2)cc1,imine,hcb
+demo-67,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1F,O=Cc1ccc(Oc2ccc(C=O)cc2)cc1,imine,hcb
+demo-68,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1F,O=Cc1ccc(N=Nc2ccc(C=O)cc2)cc1,imine,hcb
+demo-69,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1F,O=Cc1ccc(-c2cc(-c3ccc(C=O)cc3)nc3ccccc23)cc1,imine,hcb

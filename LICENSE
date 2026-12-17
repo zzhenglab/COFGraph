@@ -1,0 +1,9 @@
+COFGraph private research distribution
+
+All rights reserved. Access is limited to authorized research collaborators.
+No public license is granted for redistribution of the software, illustrations
+or model weights. Obtain permission from the rights holders before sharing.
+
+Separately installed dependencies, including NumPy, PyTorch and RDKit, retain
+their own licenses. No rights to external datasets or scientific publications
+are conveyed by access to this repository.

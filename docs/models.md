@@ -1,0 +1,67 @@
+# From two molecules to a layer
+
+## What the model sees
+
+Supply the free, neutral precursors, the linkage that forms and one periodic topology. COFGraph constructs both directions of every bond, identifies reacting atoms and records the change in bonding at those sites. After three molecular updates, each join connects a pair of site representations. Reticular updates sum incoming messages with multiplicity, remove the immediate reverse direction and return information to the site states. The readout combines molecular abundance, reacted mass and path length with information about the proposed net.
+
+[Periodic edges](../src/cofgraph/topology.py) have integer translations. For the supplied two-component layers, equal incoming messages can be evaluated together by chemical role. The weights average over site orientations. Two inequivalent decorations of the same layer may therefore give identical predictions. An ideal net metric at the readout distinguishes some networks with the same local environment.
+
+## Accepted chemistry
+
+Each precursor must be a single molecule. Check the assumed reaction when competing functional groups are present. All participating groups of the assigned type are taken to react.
+
+| CSV linkage | Complementary groups |
+| --- | --- |
+| `imine` | Aryl aldehyde and primary aromatic amine |
+| `acylhydrazone` | Aryl aldehyde and terminal acylhydrazide |
+| `azine` | Aryl aldehyde and hydrazine (`NN`) |
+| `nitrone` | Aryl aldehyde and N-arylhydroxylamine |
+| `beta-ketoenamine` | Triformylphloroglucinol and primary aromatic amine |
+| `keto-hydrazide` | Triformylphloroglucinol and terminal acylhydrazide |
+| `boronate-ester` | Arylboronic acid and non-overlapping catechol sites, outside pretraining |
+
+For boronate esters one catechol pair makes one connection, with two oxygen anchors. The scope excludes mixed-linkage networks, partial conversion, interpenetration and alternative site assignments. The model does not verify that a proposed material can form.
+
+| Site counts, either order | Available nets |
+| --- | --- |
+| 2 + 3 | hcb, fes |
+| 2 + 4 | sql, kgm |
+| 2 + 6 | hxl |
+| 3 + 3 | hcb, fes |
+| 3 + 4 | mtf |
+| 3 + 6 | kgd |
+| 4 + 4 | sql |
+
+These are templates for two-dimensional layers. Availability means that the periodic incidence and site counts are defined. The supplied models extrapolate beyond **hcb** and **sql**. A different precursor shape, stacking arrangement or distortion of the ideal net can change the result.
+
+## Supplied checkpoints
+
+The two small [model files](../src/cofgraph/models) contain weights and training normalizations for seeds 17 and 47. They load locally. Each was trained on 16,707 computed COFdraw layers across the first six linkage classes above. The 12-task fit used a common molecular length, interlayer spacing, four pore-geometry outputs, four auxiliary grid estimates and two adsorption quantities. Missing labels were masked. Native Zeo++ geometry was available for 4,732 layers and both adsorption quantities for 16,623 layers. These training populations overlap.
+
+| Column in `screen` | Definition |
+| --- | --- |
+| `layer_area_A2_per_vertex` | In-plane area per branching vertex, Å² |
+| `spacing_A` | Layer separation, Å |
+| `pld_A`, `lcd_A` | Limiting and largest cavity diameters, Å |
+| `surface_m2_g` | Geometric accessible surface area, m² g⁻¹ |
+| `void_fraction` | Probe-center accessible volume fraction |
+| `density_g_cm3` | Stoichiometric crystal density, g cm⁻³ |
+| `pore_volume_cm3_g` | Probe-center accessible fraction divided by density, cm³ g⁻¹ |
+| `ch4_delivery_mmol_g` | Difference in single-gas methane loading between 65 and 5.8 bar at 298 K, mmol g⁻¹ |
+| `henry_ch4_h2` | Ratio of methane and hydrogen Henry coefficients at 298 K, dimensionless |
+
+All ten outputs approximate calculations on rigid models. The surface and volume labels use a 1.82 Å probe. Experimental BET area, finite-pressure mixture selectivity and working capacity on an activated specimen require their own validation. Inspect `model_notes` before ranking. Diameter predictions are bounded below by zero, but their ordering is unconstrained. A small difference between two seeds does not establish accuracy.
+
+When validating a new predictor, verify that the test structures are independent of the data used for pretraining. The bundled models use the whole source population and are intended for application. Benchmarking on COFdraw requires split-specific retraining or an independent dataset. A random split of repeated preparations can exaggerate generalization.
+
+## Two candidate nets from one pair
+
+Run `cofgraph compare examples/two_nets.csv --out outputs/two_nets.csv`. For an ideal net with a two-connected spacer and a four-connected node, the same effective edge length gives a primitive (100) spacing of one edge length in **sql** and √3 edge lengths in **kgm**. This ratio follows from the lattice metric. The model estimates the length from the chemistry.
+
+Supply `d_A` in Å and `hkl` as `(100)` or `(010)` only if that reflection has been independently indexed in the primitive layer. The nearer spacing on a logarithmic scale is reported if it agrees within a factor of 1.15. Otherwise, the result is `no_call`. The example values are illustrative. Omit both fields for predictions alone. This comparison assumes the indicated two candidates, indexing and ideal metric. It does not assign an unknown diffraction peak or resolve an entire structure.
+
+## Further reading
+
+* [Chemprop](https://doi.org/10.1021/acs.jcim.3c01250) describes the molecular directed message-passing approach.
+* [COFdraw](https://github.com/zzhenglab/COFdraw) provides the molecular construction context.
+* [COFGraph source](../src/cofgraph) contains the reaction definitions, network templates, encoders and fitting methods.
