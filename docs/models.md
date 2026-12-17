@@ -36,7 +36,7 @@ These are templates for two-dimensional layers. Availability means that the peri
 
 ## Supplied checkpoints
 
-The two small [model files](../src/cofgraph/models) contain weights and training normalizations for seeds 17 and 47. They load locally. Each was trained on 16,707 computed COFdraw layers across the first six linkage classes above. The 12-task fit used a common molecular length, interlayer spacing, four pore-geometry outputs, four auxiliary grid estimates and two adsorption quantities. Missing labels were masked. Native Zeo++ geometry was available for 4,732 layers and both adsorption quantities for 16,623 layers. These training populations overlap.
+The two general [layer models](../src/cofgraph/models) contain weights and training normalizations for seeds 17 and 47. They load locally. Each was trained on 16,707 computed COFdraw layers across the first six linkage classes above. The 12-task fit used a common molecular length, interlayer spacing, four pore-geometry outputs, four auxiliary grid estimates and two adsorption quantities. Missing labels were masked. Native Zeo++ geometry was available for 4,732 layers and both adsorption quantities for 16,623 layers. These training populations overlap.
 
 | Column in `screen` | Definition |
 | --- | --- |
@@ -50,9 +50,17 @@ The two small [model files](../src/cofgraph/models) contain weights and training
 | `ch4_delivery_mmol_g` | Difference in single-gas methane loading between 65 and 5.8 bar at 298 K, mmol g⁻¹ |
 | `henry_ch4_h2` | Ratio of methane and hydrogen Henry coefficients at 298 K, dimensionless |
 
-All ten outputs approximate calculations on rigid models. The surface and volume labels use a 1.82 Å probe. Experimental BET area, finite-pressure mixture selectivity and working capacity on an activated specimen require their own validation. Inspect `model_notes` before ranking. Diameter predictions are bounded below by zero, but their ordering is unconstrained. A small difference between two seeds does not establish accuracy.
+These ten outputs approximate calculations on rigid models. The surface and volume labels use a 1.82 Å probe. Experimental BET area, finite-pressure mixture selectivity and working capacity on an activated specimen require their own validation. Inspect `model_notes` before ranking. Diameter predictions are bounded below by zero, but their ordering is unconstrained. A small difference between two seeds does not establish accuracy.
 
-When validating a new predictor, verify that the test structures are independent of the data used for pretraining. The bundled models use the whole source population and are intended for application. Benchmarking on COFdraw requires split-specific retraining or an independent dataset. A random split of repeated preparations can exaggerate generalization.
+### Additional screen outputs for hcb and sql imines
+
+For these models supply the free aryl aldehyde and primary aromatic amine in either order. The additional columns are blank for all other combinations.
+
+* `drawing_edge_A` estimates the length between branch vertices, in Å. Average the distances of the reacting sites from their centroid in a molecular drawing at 1.40 Å per bond. Sum the two averages and add 1.28 Å per imine connection. A two-connected spacer doubles this reference length. Two graph models trained on 4,849 layers predict its log correction. The displayed length comes from their mean predicted area. This estimate concerns the layer metric. For the pore diameter, use the separate `pld_A` prediction.
+* `ch4_uptake_5p8_mmol_g` predicts absolute methane loading at **298 K and 5.8 bar**. The three auxiliary networks learned geometry and the Henry coefficient ratio on 8,233 modeled layers, without finite-pressure labels. We fitted one ridge regression per network to the simulated loadings of 5,030 other imines. A regression uses predicted area per vertex, repeat, two grid diameters, grid surface, grid void fraction, density and Henry ratio. Grid geometry and the Zeo++ outputs in the table have different definitions. The displayed loading averages the regressions and has a lower bound of zero. Delivery is estimated separately. The two fits impose no joint isotherm constraint.
+* Columns ending in `_seed_sd` give the sample standard deviation between fits in the same physical units. They do not include variability in a sample or uncertainty in the proposed net.
+
+When validating a new predictor, verify that the test structures are independent of the data used for pretraining. The general layer models use the whole source population and are intended for application. Benchmarking on COFdraw requires split-specific retraining or an independent dataset. A random split of repeated preparations can exaggerate generalization.
 
 ## Two candidate nets from one pair
 

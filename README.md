@@ -16,7 +16,7 @@ cofgraph check examples/query.csv --out outputs/review.csv
 cofgraph screen examples/query.csv --out outputs/screen.csv
 ```
 
-Open `outputs/screen.csv` in your spreadsheet. Find `pld_A` for pore-limiting diameter and `model_notes` for warnings. Outputs keep the original row order and columns. Each run needs a new output filename.
+Open `outputs/screen.csv` in your spreadsheet. Find `pld_A` for pore-limiting diameter and `model_notes` for warnings. For imines on hcb and sql, `drawing_edge_A` gives an independent estimate of edge length and `ch4_uptake_5p8_mmol_g` gives predicted methane uptake at 298 K and 5.8 bar. Outputs keep the original row order and columns. Each run needs a new output filename.
 
 ## Learn your property
 
@@ -38,7 +38,7 @@ cofgraph train examples/nitrogen.csv --mode scratch --target nitrogen_wt_pct --o
 cofgraph predict examples/query.csv --model outputs/new.pt --out outputs/new.csv
 ```
 
-Start with `frozen` for a small dataset. Compare with `head`, `partial`, `full` and `scratch` on independent chemistry. Add `--calibration 0.2` at training to reserve whole molecular pairs for 90% intervals, with at least nine calibration groups. See the [tutorial](docs/tutorial.md) for groups, uncertainty, GPU settings and the [worked notebook](examples/learn.ipynb).
+Start with `frozen` for a small dataset. To learn from predicted properties, try [the auxiliary readout](docs/tutorial.md#transfer-through-estimated-properties). Compare with `head`, `partial`, `full` and `scratch` on independent chemistry. Add `--calibration 0.2` at training to reserve whole molecular pairs for 90% intervals, with at least nine calibration groups. See the [tutorial](docs/tutorial.md) for groups, uncertainty, GPU settings and the [worked notebook](examples/learn.ipynb).
 
 ## Explore a proposed COF
 
@@ -47,7 +47,7 @@ Start with `frozen` for a small dataset. Compare with `head`, `partial`, `full` 
 | Which rows need a topology or a chemistry check? | `cofgraph check examples/two_nets.csv --out outputs/review_nets.csv` |
 | Which sites and periodic joins did the model use? | `cofgraph inspect examples/query.csv --out outputs/structures.csv` |
 | Which proposed net agrees with an indexed in-plane reflection? | `cofgraph compare examples/two_nets.csv --out outputs/spacings.csv` |
-| Can I use the learned representation in another model? | `cofgraph embed examples/query.csv --out outputs/vectors.csv` |
+| Can I export a framework vector for another model? | `cofgraph embed examples/query.csv --out outputs/vectors.csv` |
 
 The supplied weights were trained on computed layered COFs with **hcb** and **sql** nets. A graph can be chemically admissible and outside that training range. Use the [chemistry and model guide](docs/models.md) to check scope, units and assumptions. Packing, activation and defects can change a measurement even at fixed molecular composition and topology.
 

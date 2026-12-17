@@ -11,6 +11,11 @@ build/
 *.pt
 !src/cofgraph/models/layers-17.pt
 !src/cofgraph/models/layers-47.pt
+!src/cofgraph/models/auxiliary-17.pt
+!src/cofgraph/models/auxiliary-47.pt
+!src/cofgraph/models/auxiliary-89.pt
+!src/cofgraph/models/drawing-17.pt
+!src/cofgraph/models/drawing-47.pt
 *.csv
 !examples/nitrogen.csv
 !examples/by_id.csv

@@ -18,7 +18,7 @@ source .venv/bin/activate
 python -m pip install .
 ```
 
-The command `cofgraph --version` should print `0.2.0`. To use [the notebook](../examples/learn.ipynb), install `python -m pip install ".[notebook]"` in the same environment and start `jupyter lab`.
+The command `cofgraph --version` should print `0.3.0`. To use [the notebook](../examples/learn.ipynb), install `python -m pip install ".[notebook]"` in the same environment and start `jupyter lab`.
 
 ## Prepare a property table
 
@@ -61,12 +61,28 @@ The default `--readout spatial` adds six periodic size features. `--readout embe
 
 * **Independent groups.** All entries with the same constitutional precursor pair stay together for calibration, even across nets. `--group doi` also joins rows sharing the same DOI, including transitive connections. Each model needs at least three training groups. For a test on new building units, set entire units aside before calling `train`. Keep them out of model and hyperparameter selection.
 * **Intervals.** With `--calibration`, at least nine separate calibration groups must remain. The 90% group split-conformal radius uses the largest absolute error in each group, at rank ⌈0.9 × (number of groups + 1)⌉. This assumes exchangeable groups and can fail on new chemistry. At nine groups the radius is the maximum calibration error.
-* **Small datasets.** Without a calibration split, `frozen` reports an empirical interval from deleted residuals of the selected ridge fits. It reuses the fitting data and carries no coverage guarantee. Other modes return no interval by default. The sample standard deviation across two model initializations, `seed_sd`, describes fit variability only.
+* **Small datasets.** Without a calibration split, `frozen` reports an empirical interval from deleted residuals of the selected ridge fits. It reuses the fitting data and carries no coverage guarantee. Other modes return no interval by default. The sample standard deviation across model initializations, `seed_sd`, describes fit variability only.
 
 For a fair comparison, use the same independent test groups and report mean absolute error in the original units. Check the direction of the effect within each chemical family. Validate experimental labels against the source measurements before fitting.
 
+## Transfer through estimated properties
+
+For a new property related to porosity or adsorption, fit a regression on seven predicted properties and the density derived from them. This mode needs the same molecular inputs as the default model. The example teaches the workflow using formula-derived nitrogen content.
+
+```sh
+cofgraph train examples/by_id.csv --catalog examples/demo_registry.csv --target nitrogen_wt_pct --readout auxiliary --calibration 0.2 --out outputs/response.pt
+cofgraph predict examples/query.csv --model outputs/response.pt --out outputs/response.csv
+cofgraph embed examples/query.csv --readout auxiliary --out outputs/quantities.csv
+cofgraph embed examples/query.csv --readout molecular --out outputs/molecules.csv
+cofgraph embed examples/query.csv --readout reticular --out outputs/units.csv
+```
+
+Use `--mode frozen` with `--readout auxiliary`. The eight named columns from `embed` are predictions from one seed. Training averages separate readouts on seeds 17, 47 and 89 by default. Compare this mode against `--readout spatial` on chemical groups withheld from every fitting stage. If your labels overlap the pretraining data, a downstream split alone cannot establish generalization.
+
+Each row of the molecular and reticular files contains 64 values for each of two units. The role labels `a` and `b` follow `resolved_a` and `resolved_b` from `inspect`, even when input order is reversed. The molecular file gives mean atom states after bond updates. The reticular file gives unit states after inter-unit messages and feedback. For mixed or disordered site orientations, the model uses the average over attachment sites within each unit.
+
 ## Reproducibility
 
-The CPU reference environment uses Python 3.11.9, NumPy 2.4.6, RDKit 2026.09.3 and PyTorch 2.7.1. The two model seeds are 17 and 47. Use `--ensemble 1` for seed 17 only. The calibration split defaults to seed 17. Set `--split-seed` to resample whole groups. Neural fits accept `--epochs` and `--batch-size`. For a compatible PyTorch installation, add `--device cuda` to training or prediction. The default is one CPU thread. Record the package version, model file, command, inputs and group definitions. Values may differ slightly between numerical backends.
+The CPU reference environment uses Python 3.11.9, NumPy 2.4.6, RDKit 2026.09.3 and PyTorch 2.7.1. The standard model seeds are 17 and 47. The auxiliary readout also uses 89. Use `--ensemble 1` for seed 17 only. The calibration split defaults to seed 17. Set `--split-seed` to resample whole groups. Neural fits accept `--epochs` and `--batch-size`. For a compatible PyTorch installation, add `--device cuda` to training or prediction. The default is one CPU thread. Record the package version, model file, command, inputs and group definitions. Values may differ slightly between numerical backends.
 
 To check your installation, run `python -m pip install ".[test]"` and `python -m pytest -q`. For a separate workflow check, compare the ID and molecular versions of the frozen model in the notebook. Use only trusted model files. A saved frozen model also needs the matching packaged encoder weights.

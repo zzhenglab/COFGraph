@@ -36,7 +36,7 @@ def parser():
             sub.add_argument("--model", type=Path, required=True)
         if name == "embed":
             sub.add_argument("--seed", type=int, choices=(17, 47), default=17)
-            sub.add_argument("--readout", choices=("spatial", "embedding"), default="spatial")
+            sub.add_argument("--readout", choices=("spatial", "embedding", "molecular", "reticular", "auxiliary"), default="spatial")
         if name == "train":
             sub.add_argument("--target", required=True, help="Name of the numeric label column")
             sub.add_argument(
@@ -44,13 +44,13 @@ def parser():
             )
             sub.add_argument(
                 "--readout",
-                choices=("spatial", "embedding", "aperture"),
+                choices=("spatial", "embedding", "aperture", "auxiliary"),
                 default="spatial",
                 help="Use aperture only for pore diameters in angstrom",
             )
             sub.add_argument("--epochs", type=int)
             sub.add_argument("--batch-size", type=int, default=512)
-            sub.add_argument("--ensemble", type=int, choices=(1, 2), default=2)
+            sub.add_argument("--ensemble", type=int, choices=(1, 2, 3), help="Up to 3 for auxiliary, 2 otherwise")
             sub.add_argument(
                 "--calibration",
                 type=float,
@@ -170,7 +170,15 @@ def run(args):
             rows = prediction.screen(table, device)
         else:
             x = prediction.embedding(table, args.seed, device, args.readout)
-            rows = [{f"x{i:03d}": float(v) for i, v in enumerate(z)} for z in x]
+            if args.readout == "auxiliary":
+                from .auxiliary import AUX_COLUMNS
+
+                names = AUX_COLUMNS
+            elif args.readout in ("molecular", "reticular"):
+                names = [f"{r}_{i:03d}" for r in ("a", "b") for i in range(x.shape[1] // 2)]
+            else:
+                names = [f"x{i:03d}" for i in range(x.shape[1])]
+            rows = [dict(zip(names, map(float, row), strict=True)) for row in x]
     write(args.out, table.rows, rows)
     flagged = sum(bool(x.get("model_notes")) for x in rows)
     print(f"Saved {len(table)} rows to {args.out}")

@@ -12,10 +12,11 @@ from .adaptive_ridge import calibrate
 from .batches import Graphs
 from .factorized import ChemicalResponse
 from .multiscale import tensor
-from .prediction import SEEDS, encoded, pretrained
+from .auxiliary import AUX_SEEDS
+from .prediction import SEEDS, features, pretrained
 
 MODES = ("frozen", "head", "partial", "full", "scratch")
-READOUTS = ("spatial", "embedding", "aperture")
+READOUTS = ("spatial", "embedding", "aperture", "auxiliary")
 HEADS = ("readout.", "chemical_term.", "net_term.")
 FORMAT = "cofgraph.scalar.1"
 
@@ -108,7 +109,7 @@ def construct(mode, readout, seed, device):
 def fit_member(graphs, labels, mode, readout, seed, epochs, batch_size):
     y = labels - graphs.offset(readout)
     if mode == "frozen":
-        z = encoded(graphs, pretrained(seed), readout)
+        z = features(graphs, seed, readout)
         fit = calibrate(z, y)
         return dict(
             seed=seed,
@@ -168,7 +169,7 @@ def fit_member(graphs, labels, mode, readout, seed, epochs, batch_size):
 @torch.no_grad()
 def predict_member(graphs, member, mode, readout):
     if mode == "frozen":
-        x = encoded(graphs, pretrained(member["seed"]), readout)
+        x = features(graphs, member["seed"], readout)
         y = x @ np.asarray(member["weights"]) + member["bias"]
     else:
         model = ScalarModel(readout).to(graphs.device)
@@ -200,7 +201,7 @@ def train(
     mode="frozen",
     readout="spatial",
     device="cpu",
-    ensemble=2,
+    ensemble=None,
     epochs=None,
     batch_size=512,
     calibration=0.0,
@@ -210,8 +211,13 @@ def train(
     """Train on all labels unless the caller explicitly reserves calibration groups."""
     if mode not in MODES or readout not in READOUTS:
         raise ValueError(f"Choose mode from {MODES} and readout from {READOUTS}")
-    if (epochs is not None and epochs < 1) or batch_size < 1 or ensemble not in (1, 2):
-        raise ValueError("Use positive epochs and batch size, and one or two model members")
+    if readout == "auxiliary" and mode != "frozen":
+        raise ValueError("Use --mode frozen with --readout auxiliary")
+    seeds = AUX_SEEDS if readout == "auxiliary" else SEEDS
+    if ensemble is None:
+        ensemble = len(seeds)
+    if (epochs is not None and epochs < 1) or batch_size < 1 or not 1 <= ensemble <= len(seeds):
+        raise ValueError(f"Use positive epochs and batch size, and 1 to {len(seeds)} model members")
     if mode == "frozen" and epochs is not None:
         raise ValueError("The closed-form frozen fit has no epochs")
     labels = target_values(table, target)
@@ -223,7 +229,7 @@ def train(
     graphs = Graphs(table.subset(train_ids).recipes, device)
     members = [
         fit_member(graphs, labels[train_ids], mode, readout, s, epochs, batch_size)
-        for s in SEEDS[:ensemble]
+        for s in seeds[:ensemble]
     ]
     fit = dict(
         format=FORMAT,

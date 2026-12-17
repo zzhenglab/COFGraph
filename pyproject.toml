@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cofgraph"
-version = "0.2.0"
+version = "0.3.0"
 description = "Predict covalent organic framework properties from molecular building units and periodic nets"
 authors = [{name = "Zhiling Zheng"}]
 readme = "README.md"

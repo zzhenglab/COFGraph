@@ -63,10 +63,39 @@ def encoded(graphs, weights, readout):
     return np.column_stack((z, graphs.spatial())) if readout == "spatial" else z
 
 
+@torch.no_grad()
+def unit_embedding(graphs, seed, readout):
+    """Concatenate two role-ordered vectors for each formula."""
+    weights = pretrained(seed)
+    model = restore(weights, graphs.device)
+    context = graphs.normalize(weights["input_mean"], weights["input_sd"])[0]
+    values = []
+    for start in range(0, len(context), 512):
+        ids = np.arange(start, min(start + 512, len(context)))
+        mols, frame = graphs.batch(ids, context)
+        site, pooled = model.chemistry(mols)
+        if readout == "molecular":
+            x = pooled[frame["unit"]]
+        else:
+            x = model.periodic(site, pooled, model.context(frame["context"]), frame, "exchange")
+        values.append(x.reshape(len(ids), -1).cpu().numpy())
+    return np.vstack(values).astype(float)
+
+
+def features(graphs, seed, readout):
+    if readout == "auxiliary":
+        from .auxiliary import auxiliary
+
+        return auxiliary(graphs, seed)
+    if readout in ("molecular", "reticular"):
+        return unit_embedding(graphs, seed, readout)
+    return encoded(graphs, pretrained(seed), readout)
+
+
 def embedding(table, seed=17, device="cpu", readout="spatial"):
     """One encoder per embedding. The two seeds do not share latent coordinates."""
     graphs = Graphs(table.recipes, device)
-    return encoded(graphs, pretrained(seed), readout)
+    return features(graphs, seed, readout)
 
 
 def screen(table, device="cpu", spread=True):
@@ -94,4 +123,8 @@ def screen(table, device="cpu", spread=True):
             notes.append("negative adsorption prediction in at least one member")
         row["model_notes"] = " | ".join(t for t in notes if t)
         outputs.append(row)
+    from .auxiliary import imine_estimates
+
+    for row, extra in zip(outputs, imine_estimates(table, device, spread), strict=True):
+        row.update(extra)
     return outputs
