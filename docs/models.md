@@ -60,8 +60,25 @@ Run `cofgraph compare examples/two_nets.csv --out outputs/two_nets.csv`. For an 
 
 Supply `d_A` in Å and `hkl` as `(100)` or `(010)` only if that reflection has been independently indexed in the primitive layer. The nearer spacing on a logarithmic scale is reported if it agrees within a factor of 1.15. Otherwise, the result is `no_call`. The example values are illustrative. Omit both fields for predictions alone. This comparison assumes the indicated two candidates, indexing and ideal metric. It does not assign an unknown diffraction peak or resolve an entire structure.
 
+## Substituting chlorine for fluorine
+
+Run the following command in the repository root after installation.
+
+```sh
+python examples/substitution.py substitution.csv
+```
+
+This example changes fluorine to chlorine on an imine precursor and retains the amine, linkage, honeycomb net and all heavy-atom connections. Inspect the changes in the limiting diameter, accessible area and methane delivery for each of the two supplied models.
+
+* `y0` and `y1` are the physical predictions for the two molecules paired with the same partner. Each includes the periodic readout.
+* Add the `atom`, `mass`, `unit`, `edits` and `context` rows within each seed. Their sum plus the numerical `residual` equals `y1 − y0`. Atom indices refer to the printed parent SMILES, starting at zero.
+* The atomic rows resolve where the change appears **after directed bond updates**. A neighboring atom can carry a signal that began at the substitution site. The other rows measure changes in mass weighting, global features of the building unit, reaction descriptors and normalized context.
+* `shapley_atom` is a separate check. It averages the change when the atomic states are switched first and when they are switched last. Exclude this row from the sum.
+
+The calculation integrates gradients along a straight line between matched internal states, with 12 Gauss–Legendre points by default. Increase `points` in `trace` if the residual is large relative to the predicted difference. Compare the signs across model seeds. The intermediate states are mathematical inputs. A contribution describes the model response and does not establish an adsorption mechanism. These models do not infer stacking offsets. For equal valencies on **sql** and **kgm**, the ideal opening affects the predicted diameter directly, while the supplied surface and delivery heads can return identical values.
+
 ## Further reading
 
 * [Chemprop](https://doi.org/10.1021/acs.jcim.3c01250) describes the molecular directed message-passing approach.
-* [COFdraw](https://github.com/zzhenglab/COFdraw) provides the molecular construction context.
+* COFdraw and COFex are resources developed in our laboratory. The underlying databases are separate from this distribution. The tutorial uses independently constructed examples and a local ID table.
 * [COFGraph source](../src/cofgraph) contains the reaction definitions, network templates, encoders and fitting methods.

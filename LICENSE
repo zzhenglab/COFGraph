@@ -1,9 +1,15 @@
-COFGraph private research distribution
+COFGraph research software and trained models
 
-All rights reserved. Access is limited to authorized research collaborators.
-No public license is granted for redistribution of the software, illustrations
-or model weights. Obtain permission from the rights holders before sharing.
+Copyright 2026 Zhiling Zheng. All rights reserved.
+
+The software and included model weights are available for research and
+teaching. You may install, run and modify local copies for those purposes.
+Please cite the version used as described in CITATION.cff.
+
+For permission to redistribute the software, illustrations or model weights,
+or for other uses, please contact the rights holder. The software and model
+weights are supplied as is, without warranty.
 
 Separately installed dependencies, including NumPy, PyTorch and RDKit, retain
-their own licenses. No rights to external datasets or scientific publications
-are conveyed by access to this repository.
+their own licenses. This repository grants no rights to external datasets or
+scientific publications.

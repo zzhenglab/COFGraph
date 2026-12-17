@@ -8,7 +8,7 @@ Predict a property of a proposed covalent organic framework (COF) from **two mol
 
 ## Start here
 
-Open a terminal in this repository with Python 3.11 available. A CPU is sufficient. Create and activate a virtual environment if desired, then run
+Download [the source](https://github.com/zzhenglab/COFGraph/archive/refs/heads/main.zip), extract it and open a terminal in the folder containing `pyproject.toml`. Use Python 3.11. A CPU is sufficient. Create and activate a virtual environment if desired, then run
 
 ```sh
 python -m pip install .
@@ -51,6 +51,10 @@ Start with `frozen` for a small dataset. Compare with `head`, `partial`, `full` 
 
 The supplied weights were trained on computed layered COFs with **hcb** and **sql** nets. A graph can be chemically admissible and outside that training range. Use the [chemistry and model guide](docs/models.md) to check scope, units and assumptions. Packing, activation and defects can change a measurement even at fixed molecular composition and topology.
 
+## Understand a prediction
+
+[Compare two chemically matched precursors](docs/models.md#substituting-chlorine-for-fluorine) and see how changes in the atomic states and molecular descriptors contribute to three predicted properties. The procedure works locally and reports the two fitted networks separately.
+
 ## Reproduce and cite
 
-Install the test dependencies with `python -m pip install ".[test]"` and run `python -m pytest -q`. See [the tutorial](docs/tutorial.md#reproducibility) for the checked environment and seeds. Cite [COFGraph](CITATION.cff) with the version and the models used. This private research distribution is subject to the [license notice](LICENSE).
+Install the test dependencies with `python -m pip install ".[test]"` and run `python -m pytest -q`. See [the tutorial](docs/tutorial.md#reproducibility) for the checked environment and seeds. Cite [COFGraph](CITATION.cff) with the version and the models used. The [research use terms](LICENSE) cover the code and the included weights.
