@@ -3,21 +3,20 @@
 import math
 from dataclasses import replace
 
-from .data import Table, normalized
+from .data import Table, mapped_rows
 from .review import candidates, inputs
 
 
-def read_candidates(path, catalog=None):
-    raw, specs, catalog = inputs(path, catalog)
+def read_candidates(path, catalog=None, *, columns=None):
+    """Prepare two candidate nets, keeping supplied reflections under their original headers."""
+    raw, specs, catalog = inputs(path, catalog, columns=columns)
     for row in specs:
         if row.get("topology"):
             continue
-        # For a catalog entry without a net the proposed graphs are hypotheses.
-        # A known net, a conflict or missing chemistry must pass regular checks.
         if not row.get("cofex_id") or {"sql", "kgm"}.issubset(candidates(row, catalog)):
             row["topology"] = "sql"
     resolved = Table.from_rows(specs, catalog)
-    return Table(raw, resolved.recipes)
+    return Table(raw, resolved.recipes, dict(columns) if columns else None)
 
 
 def assignment(d, square, kagome):
@@ -33,11 +32,11 @@ def compare(table, device="cpu"):
     from .prediction import screen
 
     candidates, obs = [], []
-    for i, (raw, recipe) in enumerate(zip(table.rows, table.recipes, strict=True), start=2):
+    rows = mapped_rows(table.rows, table.columns)
+    for i, (row, recipe) in enumerate(zip(rows, table.recipes, strict=True), start=2):
         a, b, net = recipe.build()
         if sorted([a.sites, b.sites]) != [2, 4] or net.layer.net not in {"sql", "kgm"}:
             raise ValueError(f"CSV row {i} needs a 2-connected and a 4-connected unit for sql and kgm")
-        row = {normalized(k): v for k, v in raw.items()}
         d = row.get("d_a")
         hkl = str(row.get("hkl", "")).strip().replace(" ", "")
         if d is not None and str(d).strip():

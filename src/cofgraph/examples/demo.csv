@@ -1,0 +1,16 @@
+id,smiles_a,smiles_b,linkage,topology,nitrogen_wt_pct
+demo-11,Nc1cc(N)cc(N)c1,O=Cc1ccc(C=O)cc1,imine,hcb,15.545197
+demo-12,Nc1cc(N)cc(N)c1,O=Cc1cc(F)c(C=O)cc1,imine,hcb,14.134208
+demo-13,Nc1cc(N)cc(N)c1,O=Cc1cc(Cl)c(C=O)cc1,imine,hcb,13.050709
+demo-16,Nc1cc(N)cc(N)c1,O=Cc1ccc(C#Cc2ccc(C=O)cc2)cc1,imine,hcb,9.993222
+demo-31,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1,O=Cc1ccc(C=O)cc1,imine,hcb,8.427646
+demo-32,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1,O=Cc1cc(F)c(C=O)cc1,imine,hcb,7.994954
+demo-33,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1,O=Cc1cc(Cl)c(C=O)cc1,imine,hcb,7.636343
+demo-36,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1,O=Cc1ccc(C#Cc2ccc(C=O)cc2)cc1,imine,hcb,6.476836
+demo-51,Nc1ccc(N(c2ccc(N)cc2)c2ccc(N)cc2)cc1,O=Cc1ccc(C=O)cc1,imine,hcb,12.805639
+demo-52,Nc1ccc(N(c2ccc(N)cc2)c2ccc(N)cc2)cc1,O=Cc1cc(F)c(C=O)cc1,imine,hcb,12.061717
+demo-53,Nc1ccc(N(c2ccc(N)cc2)c2ccc(N)cc2)cc1,O=Cc1cc(Cl)c(C=O)cc1,imine,hcb,11.453137
+demo-56,Nc1ccc(N(c2ccc(N)cc2)c2ccc(N)cc2)cc1,O=Cc1ccc(C#Cc2ccc(C=O)cc2)cc1,imine,hcb,9.533338
+demo-61,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1F,O=Cc1ccc(C=O)cc1,imine,hcb,
+demo-63,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1F,O=Cc1cc(Cl)c(C=O)cc1,imine,hcb,
+demo-66,Nc1ccc(-c2cc(-c3ccc(N)cc3)cc(-c3ccc(N)cc3)c2)cc1F,O=Cc1ccc(C#Cc2ccc(C=O)cc2)cc1,imine,hcb,

@@ -43,7 +43,6 @@ class Graphs:
             2 * np.arange(len(pairs) + 1),
             [u.order for u in units],
         )
-        # The common small-data path reuses its tensors between minibatches.
         self.shared = None
         if sum(len(v["atoms"]) for v in self.molecules) < 45000:
             self.shared = self.tensors(range(len(units)))

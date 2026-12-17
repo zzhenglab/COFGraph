@@ -1,4 +1,9 @@
-"""Two-dimensional periodic net construction with explicit integer translations."""
+"""Decorate periodic nets of unit edge length.
+
+BRANCHES entries (u, v, i, j) join u to v in the cell translated by (i, j).
+GEOMETRY gives area per branching vertex, inscribed diameter and largest face size.
+The mtf constants retain the numerical embedding used to train the bundled weights.
+"""
 
 from collections import Counter
 from dataclasses import dataclass
@@ -7,8 +12,6 @@ from math import sqrt
 
 from .layer_model import Layer
 
-# Each row (u, v, i, j) connects vertex u to v in the cell translated by (i, j).
-# Vertices are the branching molecules. A ditopic spacer subdivides each edge.
 BRANCHES = {
     "hcb": ((0, 1, 0, 0), (0, 1, 1, 0), (0, 1, 0, 1)),
     "sql": ((0, 0, 1, 0), (0, 0, 0, 1)),
@@ -31,8 +34,6 @@ BRANCHES = {
     ),
     "fes": ((0, 2, 0, 0), (0, 3, 0, 0), (1, 2, 0, 0), (1, 3, 0, 0), (0, 1, 0, 1), (2, 3, 1, 0)),
 }
-# Area per branching vertex, largest ideal inscribed diameter and largest face.
-# mtf uses the same numerical edge-constrained embedding as the supplied weights.
 GEOMETRY = {
     "hcb": (3 * sqrt(3) / 4, sqrt(3), 6),
     "sql": (1.0, 1.0, 4),
@@ -87,7 +88,11 @@ class PeriodicGraph:
 
 @lru_cache(maxsize=48)
 def build_periodic(net, degree_a, degree_b):
-    """Build the decorated quotient graph without a crystal structure."""
+    """Subdivide branches for ditopic spacers or alternate complementary vertices.
+
+    Direct sql and fes joins exchange roles under primitive translation. Their
+    decorated cells use two cosets of the (1, 1), (1, -1) sublattice.
+    """
     import math
 
     net = net.strip().lower()
@@ -108,8 +113,6 @@ def build_periodic(net, degree_a, degree_b):
         for k, (u, v, i, j) in enumerate(src, start=n):
             edges.extend([(u, k, 0, 0), (k, v, i, j)])
     elif net in ("sql", "fes"):
-        # A primitive translation interchanges the two monomers. Use the two
-        # cosets of the sublattice spanned by (1,1) and (1,-1).
         colors = (0,) if net == "sql" else (0, 0, 1, 1)
         species = colors + tuple(1 - c for c in colors)
         edges = []
@@ -122,7 +125,6 @@ def build_periodic(net, degree_a, degree_b):
         edges = list(src)
         if net == "hcb":
             species = (0, 1)
-
         else:
             degree = Counter(i for e in edges for i in e[:2])
             species = tuple(int(degree[i] != degree_a) for i in range(n))

@@ -48,7 +48,6 @@ def test_mass_and_sites(name, left, right):
 
 
 def test_boronate_orientation():
-    # The two oxygens at a catechol represent one connection to its neighbor.
     a, b = react(ACID, TRICATECHOL, "boronate")
     assert len(b.anchors) == 2 * b.sites == 6
     assert a.sites == len(a.anchors) == 2

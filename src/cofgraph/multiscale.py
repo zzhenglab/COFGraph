@@ -71,6 +71,7 @@ class MolecularEncoder(nn.Module):
         self.site = nn.Linear(2 * width + 45 + 3 + 3, width)
 
     def forward(self, g, include_paths=True, include_edits=True):
+        """Average encoded anchors per molecule, including both oxygens of each catechol."""
         x, src, dst = g["x"], g["src"], g["dst"]
         initial = self.start(torch.cat([x[src], g["bonds"]], dim=1))
         h = silu(initial)
@@ -84,8 +85,6 @@ class MolecularEncoder(nn.Module):
         edit = g["edit"] if include_edits else torch.zeros_like(g["edit"])
         u = g["port_owner"]
         sites = silu(self.site(torch.cat([atom[g["anchor"]], pool[u], edit, d, g["info"][u]], dim=1)))
-        # Average after nonlinear site encoding when an orientation is unspecified.
-        # Each catechol contributes two oxygen environments to one reticular site.
         return collect(sites, u, n) / g["n_anchors"], pool
 
 
@@ -105,6 +104,11 @@ class ReticularEncoder(nn.Module):
         self.to_node = nn.Linear(width, width, bias=False)
 
     def forward(self, site, molecular, context, g, mode):
+        """Count equivalent incoming joins but subtract only one reverse message.
+
+        Each occurrence of a building unit receives its own periodic feedback
+        while sharing a molecular embedding with identical units.
+        """
         src, dst, rev = g["src"], g["dst"], g["rev"]
         c = context[g["owner"]]
         site_state = site[g["unit"]]
@@ -120,18 +124,13 @@ class ReticularEncoder(nn.Module):
         h = silu(gated)
         for _ in range(self.steps):
             incoming = collect(g["count"] * h, dst, len(site_state))
-            # One reversed message is removed, even when several equivalent
-            # copies of that directed branch occur at the same vertex.
             forward = incoming[src] - h[rev]
             h = silu(gated + self.step(forward))
         received = collect(g["count"] * h, dst, len(site_state))
         if mode in {"exchange", "noedit"}:
-            # Each periodic instance of a molecular unit can receive different
-            # framework feedback. The molecular embedding itself remains shared.
             atom_pool = molecular[g["unit"]]
             state = silu(self.exchange(torch.cat([received / g["degree"], atom_pool], dim=1)))
             site_state = site_state + torch.sigmoid(site_state + c) * self.update(state)
-            # A second exchange uses both updated attachment environments.
             updated = self.link(torch.cat([site_state[src], site_state[dst], g["join"]], dim=1))
             h = silu(gated + updated + self.step(received[src] - h[rev]))
             received = collect(g["count"] * h, dst, len(site_state))

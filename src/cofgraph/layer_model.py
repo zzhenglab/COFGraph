@@ -46,8 +46,7 @@ class Layer:
         return 2 in (self.degree_a, self.degree_b)
 
     def template(self):
-        # Source valence determines the degree of the target orbit of each
-        # reversed join. Counts remain per vertex even in a doubled cell.
+        """Return directed orbit counts per vertex even for a doubled unit cell."""
         first, second = self.degree_a, self.degree_b
 
         def feat(degree):
@@ -60,6 +59,7 @@ class Layer:
         )
 
     def descriptors(self, a, b):
+        """Encode the proposed net and precursors without measured geometry or coordinates."""
         n, m = self.counts
         if a["sites"] != self.degree_a or b["sites"] != self.degree_b:
             raise ValueError("Valence does not match the selected net")
@@ -72,8 +72,6 @@ class Layer:
         ref_areal = k * regular / 4.0
         if min(mass, L, self.area, self.opening) <= 0:
             raise ValueError("Nonpositive mass or graph length")
-        # The first eight entries have a fixed physical interpretation. Neither
-        # layer spacing nor surface area nor atomistic coordinates are inputs.
         return [
             L,
             mass,

@@ -1,13 +1,15 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "cofgraph"
-version = "0.3.0"
+version = "0.4.0"
 description = "Predict covalent organic framework properties from molecular building units and periodic nets"
 authors = [{name = "Zhiling Zheng"}]
 readme = "README.md"
+license = "LicenseRef-COFGraph-Research"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26,<3", "rdkit>=2024.09", "torch>=2.7,<3"]
 
@@ -15,14 +17,20 @@ dependencies = ["numpy>=1.26,<3", "rdkit>=2024.09", "torch>=2.7,<3"]
 test = ["pytest>=8"]
 notebook = ["jupyterlab>=4", "matplotlib>=3.8"]
 
+[project.urls]
+Repository = "https://github.com/zzhenglab/COFGraph"
+Documentation = "https://github.com/zzhenglab/COFGraph/tree/main/docs"
+Issues = "https://github.com/zzhenglab/COFGraph/issues"
+
 [project.scripts]
 cofgraph = "cofgraph.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+namespaces = false
 
 [tool.setuptools.package-data]
-cofgraph = ["models/*.pt"]
+cofgraph = ["models/*.pt", "examples/*.csv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
