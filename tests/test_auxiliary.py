@@ -29,7 +29,6 @@ def test_id_equivalence(queries, label, width):
 
 def test_reactant_states(queries):
     t, _ = queries
-    # The same amine in different imines has a shared free-molecule state.
     x = embedding(t, readout="molecular")
     y = embedding(t, readout="reticular")
     np.testing.assert_allclose(x[0, 64:], x[2, 64:], atol=1e-6)

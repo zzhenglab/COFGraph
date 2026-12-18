@@ -8,7 +8,6 @@ import numpy as np
 from rdkit import Chem
 from rdkit.Chem import Descriptors
 
-# Reactant roles determine edges and bond orders independently of CSV order.
 REACTIONS = {
     "imine": ("aldehyde", "amine", 2),
     "acylhydrazone": ("aldehyde", "hydrazide", 2),
@@ -103,7 +102,6 @@ def product(molecule, role, groups, order):
     rw = Chem.RWMol(molecule)
     remove = []
     if role == "tp":
-        # The enamine tautomer contains a quinoid triketone core.
         Chem.Kekulize(rw, clearAromaticFlags=True)
         for bond in rw.GetBonds():
             if bond.IsInRing():
@@ -214,7 +212,6 @@ def chelate_unit(smiles, role, groups):
         if acidic:
             removed.extend(group[1:3])
         for end in range(2):
-            # Two dummy atoms balance the B valence or cap the O pair.
             i = site[0] if acidic else site[end]
             atom = rw.GetAtomWithIdx(i)
             atom.SetNoImplicit(True)
@@ -236,7 +233,6 @@ def chelate_unit(smiles, role, groups):
             new = neighborhood(after[2 * j + offset + 1])
             edits.append(before + [b - a for a, b in zip(before, new)] + [1])
     distances = Chem.GetDistanceMatrix(mol)
-    # Mean distance between anchor sets, without choosing a direction of ligation.
     paths = np.array(
         [
             [0.0 if i == j else distances[np.ix_(a, b)].mean() for j, b in enumerate(sites)]

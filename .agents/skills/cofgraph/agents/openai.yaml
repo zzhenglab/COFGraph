@@ -1,0 +1,4 @@
+interface:
+  display_name: "COFGraph"
+  short_description: "Check COF recipes, screen designs and train property models"
+  default_prompt: "Use $cofgraph to validate my COF table and screen the ready designs with the bundled models."

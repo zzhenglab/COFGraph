@@ -17,6 +17,7 @@ build/
 !src/cofgraph/models/drawing-17.pt
 !src/cofgraph/models/drawing-47.pt
 *.csv
+!src/cofgraph/examples/demo.csv
 !examples/nitrogen.csv
 !examples/by_id.csv
 !examples/demo_registry.csv

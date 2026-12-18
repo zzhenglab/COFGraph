@@ -94,12 +94,26 @@ def features(graphs, seed, readout):
 
 def embedding(table, seed=17, device="cpu", readout="spatial"):
     """One encoder per embedding. The two seeds do not share latent coordinates."""
+    choices = ("spatial", "embedding", "molecular", "reticular", "auxiliary")
+    if readout not in choices:
+        raise ValueError("Choose an embedding readout from " + ", ".join(choices))
+    if seed == 89 and readout != "auxiliary":
+        raise ValueError("Seed 89 requires --readout auxiliary")
     graphs = Graphs(table.recipes, device)
     return features(graphs, seed, readout)
 
 
-def screen(table, device="cpu", spread=True):
-    """Return calculated properties and optional two-seed sample deviations."""
+SCREEN_PROPERTIES = (*ENDPOINTS, "drawing_edge_A", "ch4_uptake_5p8_mmol_g")
+
+
+def screen(table, device="cpu", spread=True, *, properties=None):
+    """Predict selected properties, keeping applicability notes even for a single field."""
+    if isinstance(properties, str):
+        properties = [properties]
+    if properties is not None:
+        properties = tuple(dict.fromkeys(properties))
+        if not properties or set(properties).difference(SCREEN_PROPERTIES):
+            raise ValueError("Choose screen properties from " + ", ".join(SCREEN_PROPERTIES))
     graphs = Graphs(table.recipes, device)
     estimates = []
     for seed in SEEDS:
@@ -125,6 +139,13 @@ def screen(table, device="cpu", spread=True):
         outputs.append(row)
     from .auxiliary import imine_estimates
 
-    for row, extra in zip(outputs, imine_estimates(table, device, spread), strict=True):
-        row.update(extra)
+    if properties is None or set(properties).difference(ENDPOINTS):
+        for row, extra in zip(outputs, imine_estimates(table, device, spread), strict=True):
+            row.update(extra)
+    if properties is not None:
+        fields = list(properties)
+        if spread:
+            fields.extend(k + "_seed_sd" for k in properties)
+        fields.append("model_notes")
+        return [{k: row[k] for k in fields} for row in outputs]
     return outputs

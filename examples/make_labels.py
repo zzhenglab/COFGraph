@@ -28,7 +28,6 @@ ALDEHYDES = [
 
 
 def nitrogen_weight_percent(amine, aldehyde):
-    # Two triamines + three dialdehydes give six imines and six water molecules.
     reagents = [(Chem.MolFromSmiles(amine), 2), (Chem.MolFromSmiles(aldehyde), 3)]
     n = sum(k * sum(a.GetAtomicNum() == 7 for a in m.GetAtoms()) for m, k in reagents)
     mass = sum(k * Descriptors.MolWt(m) for m, k in reagents) - 6 * Descriptors.MolWt(

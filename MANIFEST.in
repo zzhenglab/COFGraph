@@ -1,0 +1,6 @@
+include AGENTS.md CITATION.cff CONTRIBUTING.md
+recursive-include .agents/skills/cofgraph *.md *.yaml
+recursive-include docs *.md *.svg
+include examples/*.py examples/learn.ipynb
+include examples/by_id.csv examples/demo_registry.csv examples/nitrogen.csv
+include examples/query.csv examples/query_ids.csv examples/two_nets.csv

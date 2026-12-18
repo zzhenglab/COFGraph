@@ -5,7 +5,7 @@ title: "COFGraph: Bottom-Up Prediction of Covalent Organic Framework Properties"
 authors:
   - family-names: Zheng
     given-names: Zhiling
-version: "0.3.0"
+version: "0.4.0"
 repository-code: "https://github.com/zzhenglab/COFGraph"
 keywords:
   - covalent organic frameworks

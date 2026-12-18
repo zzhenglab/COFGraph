@@ -28,7 +28,6 @@ def calibrate(features, target, coverage=0.9):
         lever = np.full(n, 1.0 / n)
         alpha = 0.0
     else:
-        # The eigensystem is at most min(number of rows, number of features).
         dual = n <= z.shape[1]
         eigen, vec = np.linalg.eigh(z @ z.T if dual else z.T @ z)
         k = eigen > 1.0e-11 * eigen[-1]

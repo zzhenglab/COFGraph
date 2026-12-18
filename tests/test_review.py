@@ -12,7 +12,6 @@ EX = Path(__file__).resolve().parents[1] / "examples"
 
 
 def test_catalog_without_a_net(tmp_path):
-    # Synthetic catalog entries, unrelated to any experimental registry.
     r = next(read_csv(EX / "two_nets.csv"))
     cat, query = tmp_path / "cat.csv", tmp_path / "query.csv"
     cat.write_text(

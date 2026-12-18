@@ -1,17 +1,18 @@
 """Row-wise input review for chemists preparing a training table."""
 
+import math
 import os
 from pathlib import Path
 
-from .data import Catalog, Table, normalized, read_csv
+from .data import Catalog, Table, mapped_rows, read_csv
 from .topology import VALENCES
 
 
-def inputs(path, catalog=None):
+def inputs(path, catalog=None, *, columns=None):
     raw = list(read_csv(path))
     if not raw:
         raise ValueError("No COFs provided")
-    specs = [{normalized(k): v for k, v in row.items()} for row in raw]
+    specs = list(mapped_rows(raw, columns))
     if any(s.get("cofex_id") for s in specs) and not isinstance(catalog, Catalog):
         selected = catalog or os.environ.get("COFGRAPH_CATALOG")
         if selected:
@@ -43,11 +44,25 @@ def candidates(row, catalog):
     return options
 
 
-def review(path, catalog=None):
-    """Preserve every input, even a rejected one. No models or labels are accessed."""
-    raw, specs, catalog = inputs(path, catalog)
+def _training_issues(row, target, group):
+    if target is not None:
+        try:
+            valid = math.isfinite(float(row[target]))
+        except (KeyError, ValueError, TypeError, OverflowError):
+            valid = False
+        if not valid:
+            yield f"Expected a finite label in column {target!r}"
+    if group is not None and not row.get(group):
+        yield f"Missing grouping value for {group!r}"
+
+
+def review(path, catalog=None, *, columns=None, target=None, group=None):
+    """Check structures and optional label and group columns without dropping rejected rows."""
+    if group is not None and group == target:
+        raise ValueError("Choose a grouping column independent of the target")
+    raw, specs, catalog = inputs(path, catalog, columns=columns)
     output = []
-    for spec in specs:
+    for row, spec in zip(raw, specs, strict=True):
         try:
             recipe = Table.from_rows([spec], catalog).recipes[0]
             a, b, _ = recipe.build()
@@ -73,5 +88,10 @@ def review(path, catalog=None):
                 if options
                 else str(exc).removeprefix("CSV row 2: "),
             )
+        issues = list(_training_issues(row, target, group))
+        if issues:
+            if answer["resolution"] == "ready":
+                answer["resolution"] = "unresolved"
+            answer["review"] = " | ".join(filter(None, [answer["review"], *issues]))
         output.append(answer)
     return raw, output
